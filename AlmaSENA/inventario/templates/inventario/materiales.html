@@ -1,0 +1,102 @@
+{% extends 'inventario/base.html' %}
+{% block title %}Materiales | AlmaSENA{% endblock %}
+{% block content %}
+<h1 class="h2 mb-2">Materiales de AlmaSENA</h1>
+<p class="text-body-secondary mb-4">Hola, {{ usuario.nombre }}.</p>
+
+{% if usuario.id_rol.nombre == 'INSTRUCTOR' %}
+    {% if fichas %}
+        <form method="get" class="card card-body shadow-sm mb-4">
+            <div class="row g-3 align-items-end">
+                <div class="col-md">
+                    <label for="ficha" class="form-label">Selecciona tu ficha</label>
+                    <select id="ficha" name="ficha" class="form-select" required>
+                        <option value="">Elige una ficha</option>
+                        {% for opcion in fichas %}
+                            <option value="{{ opcion.numero_ficha }}"{% if opcion.pk == ficha.pk %} selected{% endif %}>
+                                {{ opcion.numero_ficha }} · {{ opcion.id_formacion.nombre }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-auto">
+                    <button type="submit" class="btn btn-success">Ver materiales</button>
+                </div>
+            </div>
+        </form>
+    {% else %}
+        <p class="alert alert-info">Aún no tienes fichas asignadas.</p>
+    {% endif %}
+{% endif %}
+
+{% if ficha %}
+    <section id="carrito" class="card card-body shadow-sm mb-4" aria-labelledby="carrito-titulo">
+        <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2">
+            <h2 id="carrito-titulo" class="h5 mb-2">Carrito de materiales</h2>
+            <span class="small text-body-secondary">Ficha {{ ficha.numero_ficha }}</span>
+        </div>
+        {% if carrito %}
+            <ul class="list-group list-group-flush mb-3">
+                {% for linea in carrito %}
+                    <li class="list-group-item px-0">
+                        <form method="post" class="cart-row">
+                            {% csrf_token %}
+                            <input type="hidden" name="material" value="{{ linea.id }}">
+                            <div>
+                                <strong>{{ linea.material.nombre|default:"Material retirado del catálogo" }}</strong>
+                                {% if not linea.material or linea.material.stock_actual <= 0 %}
+                                    <div class="text-danger small">Quita este material antes de enviar la solicitud.</div>
+                                {% elif linea.cantidad > linea.material.stock_actual %}
+                                    <div class="text-danger small">Stock actual: {{ linea.material.stock_actual }}. Ajusta la cantidad.</div>
+                                {% endif %}
+                            </div>
+                            {% if linea.material.stock_actual > 0 %}
+                                <label for="carrito_{{ linea.id }}" class="visually-hidden">Cantidad de {{ linea.material.nombre }}</label>
+                                <input id="carrito_{{ linea.id }}" type="number" class="form-control form-control-sm cantidad-control"
+                                       name="cantidad" value="{{ linea.cantidad }}" min="1" max="{{ linea.material.stock_actual }}" required>
+                                <button name="accion" value="actualizar" class="btn btn-sm btn-outline-success">Actualizar</button>
+                            {% else %}
+                                <span class="small">Cantidad: {{ linea.cantidad }}</span>
+                            {% endif %}
+                            <button name="accion" value="quitar" class="btn btn-sm btn-outline-danger" formnovalidate>Quitar</button>
+                        </form>
+                    </li>
+                {% endfor %}
+            </ul>
+            <form method="post">
+                {% csrf_token %}
+                <button name="accion" value="enviar" class="btn btn-success">Enviar solicitud</button>
+            </form>
+        {% else %}
+            <p class="text-body-secondary mb-0">Agrega los materiales que necesitas para esta ficha.</p>
+        {% endif %}
+    </section>
+{% endif %}
+
+{% if ficha or usuario.id_rol.nombre != 'INSTRUCTOR' %}
+    <div class="material-grid">
+        {% for material in materiales %}
+            <article class="card material-card shadow-sm">
+                {% include 'inventario/material_encabezado.html' %}
+                {% if ficha and material.stock_actual > 0 %}
+                    <form method="post" class="card-footer bg-white">
+                        {% csrf_token %}
+                        <input type="hidden" name="material" value="{{ material.pk }}">
+                        <label class="form-label small" for="cantidad_{{ material.pk }}">
+                            Cantidad deseada<span class="visually-hidden"> de {{ material.nombre }}</span>
+                        </label>
+                        <div class="d-flex flex-wrap gap-2">
+                            <input type="number" id="cantidad_{{ material.pk }}" name="cantidad"
+                                   class="form-control form-control-sm cantidad-control" min="1"
+                                   max="{{ material.stock_actual }}" value="1" required>
+                            <button name="accion" value="agregar" class="btn btn-sm btn-success">Agregar al carrito</button>
+                        </div>
+                    </form>
+                {% endif %}
+            </article>
+        {% empty %}
+            <p class="text-body-secondary">No hay materiales para mostrar.</p>
+        {% endfor %}
+    </div>
+{% endif %}
+{% endblock %}

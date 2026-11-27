@@ -1,0 +1,52 @@
+{% load static tz %}
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}AlmaSENA{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+          integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX"
+          crossorigin="anonymous">
+    <link rel="stylesheet" href="{% static 'inventario/almasena.css' %}">
+</head>
+<body>
+    <header class="app-header">
+        <div class="container d-flex flex-wrap align-items-center justify-content-between gap-3 py-3">
+            <span class="fs-4 fw-bold">AlmaSENA</span>
+            {% if usuario %}
+            <details id="campana" data-url="{% url 'bandeja_avisos' %}" class="position-relative ms-auto">
+                <summary class="btn btn-sm btn-outline-light">🔔 Notificaciones <span id="contador-avisos" class="badge rounded-pill bg-danger" aria-live="polite" hidden></span></summary>
+                <section aria-label="Notificaciones recientes" class="position-absolute end-0 bg-white text-dark shadow rounded p-3 mt-2"
+                         style="z-index:10;width:min(20rem,80vw);max-height:60vh;overflow:auto">
+                    <h2 class="h6">Notificaciones recientes</h2>
+                    <div id="lista-avisos">{% include 'inventario/lista_avisos.html' with avisos=usuario.avisos_recientes %}</div>
+                    {% csrf_token %}
+                </section>
+            </details>
+            <script defer src="{% static 'inventario/campana.js' %}"></script>
+            {% endif %}
+            {% block nav %}
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-light">Cerrar sesión</button>
+                </form>
+            {% endblock %}
+        </div>
+    </header>
+
+    <div class="container app-layout py-4 py-md-5">
+        {% if usuario.id_rol.nombre == 'INSTRUCTOR' or usuario.id_rol.nombre == 'ALMACEN' or usuario.id_rol.nombre == 'ADMINISTRADOR' %}
+            {% include 'inventario/menu_lateral.html' %}
+        {% endif %}
+        <main class="app-main">
+            {% for mensaje in messages %}
+                <div class="alert {% if mensaje.level_tag == 'error' %}alert-danger{% elif mensaje.level_tag == 'success' %}alert-success{% else %}alert-info{% endif %}" role="status">
+                    {{ mensaje }}
+                </div>
+            {% endfor %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,4 @@
+Django==5.2.19
+mysqlclient==2.3.0
+Pillow>=11.3
+tzdata

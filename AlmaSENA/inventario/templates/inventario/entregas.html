@@ -1,0 +1,32 @@
+{% extends 'inventario/base.html' %}
+{% block title %}Entregas | AlmaSENA{% endblock %}
+{% block content %}
+<h1 class="h2 mb-4">Entregas de Almacén</h1>
+
+{% for solicitud in solicitudes %}
+    <section class="card shadow-sm mb-3">
+        <div class="card-body p-4">
+            <h2 class="h5 mb-3">Solicitud #{{ solicitud.pk }} · Ficha {{ solicitud.id_ficha.numero_ficha }}</h2>
+            <ul class="list-group list-group-flush mb-3">
+                {% for detalle in solicitud.detallesolicitud_set.all %}
+                    <li class="list-group-item px-0">
+                        <strong>{{ detalle.id_material.nombre }}</strong>
+                        <div class="small text-body-secondary">
+                            Aprobado: {{ detalle.cantidad_aprobada|default_if_none:"Pendiente de definir" }} ·
+                            Stock actual: {{ detalle.id_material.stock_actual }}
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="solicitud" value="{{ solicitud.pk }}">
+                <button type="submit" class="btn btn-success">Confirmar entrega</button>
+            </form>
+        </div>
+    </section>
+{% empty %}
+    <p class="alert alert-info">No hay solicitudes aprobadas para entregar.</p>
+{% endfor %}
+{% endblock %}

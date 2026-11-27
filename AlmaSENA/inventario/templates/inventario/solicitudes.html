@@ -1,0 +1,89 @@
+{% extends 'inventario/base.html' %}
+{% load tz %}
+{% block title %}Solicitudes | AlmaSENA{% endblock %}
+{% block content %}
+<h1 class="h2 mb-4">Panel de Coordinación</h1>
+<div class="row g-3 mb-4">
+    <div class="col-sm-4"><div class="card card-body h-100">
+        <span><a href="?estado=PENDIENTE#pendientes">Pendientes por revisar</a></span><strong class="fs-2">{{ total_pendientes }}</strong>
+    </div></div>
+    <div class="col-sm-4"><div class="card card-body h-100">
+        <span>Aprobadas hoy</span><strong class="fs-2">{{ aprobadas }}</strong>
+    </div></div>
+    <div class="col-sm-4"><div class="card card-body h-100">
+        <span>Rechazadas hoy</span><strong class="fs-2">{{ rechazadas }}</strong>
+    </div></div>
+</div>
+<h2 id="pendientes" class="h4">Buscar solicitudes</h2>
+<form method="get" class="card card-body mb-4">
+    <div class="row g-3">
+        <label class="col-md-4">Ordenar por fecha
+            <select class="form-select" name="orden">
+                <option value="antiguas">Más antiguas primero</option>
+                <option value="recientes"{% if recientes %} selected{% endif %}>Más recientes primero</option>
+            </select>
+        </label>
+        <label class="col-md-4">Estado
+            <select class="form-select" name="estado">
+                {% for valor, texto in estados %}<option value="{{ valor }}"{% if estado == valor %} selected{% endif %}>{{ texto }}</option>{% endfor %}
+            </select>
+        </label>
+        <label class="col-md-4">Fecha de solicitud
+            <input type="date" class="form-control" name="fecha" value="{{ request.GET.fecha }}">
+        </label>
+        <label class="col-md-6">Por número de ficha
+            <select class="form-select" name="ficha"><option value="">Todas las fichas</option>
+                {% for f in fichas %}<option value="{{ f.pk }}"{% if request.GET.ficha == f.pk|stringformat:"s" %} selected{% endif %}>{{ f.numero_ficha }}</option>{% endfor %}
+            </select>
+        </label>
+        <label class="col-md-6">Por instructor
+            <select class="form-select" name="instructor"><option value="">Todos los instructores</option>
+                {% for u in instructores %}<option value="{{ u.pk }}"{% if request.GET.instructor == u.pk|stringformat:"s" %} selected{% endif %}>{{ u.nombre }} {{ u.apellido }}</option>{% endfor %}
+            </select>
+        </label>
+    </div>
+    <div class="mt-3"><button class="btn btn-primary">Buscar</button>
+        <a class="btn btn-outline-secondary" href="{% url 'revisar_solicitudes' %}">Limpiar filtros</a></div>
+</form>
+{% for solicitud in solicitudes %}
+    <section class="card shadow-sm mb-3">
+        <div class="card-body p-4">
+            <h2 class="h5">Solicitud #{{ solicitud.pk }} · Ficha {{ solicitud.id_ficha.numero_ficha }}</h2>
+            <p class="text-body-secondary mb-1">Instructor: {{ solicitud.id_usuario.nombre }} {{ solicitud.id_usuario.apellido }}</p>
+            <p class="text-body-secondary">
+                Fecha y hora de solicitud:
+                {{ solicitud.fecha_solicitud|timezone:"America/Bogota"|date:"d/m/Y · H:i"|default:"Sin fecha registrada" }}
+                {% if solicitud.fecha_solicitud %}(Colombia){% endif %}
+            </p>
+
+            <ul class="list-group list-group-flush mb-3">
+                {% for detalle in solicitud.detallesolicitud_set.all %}
+                    <li class="list-group-item px-0">{{ detalle.id_material.nombre }} · Cantidad: {{ detalle.cantidad_solicitada }}</li>
+                {% endfor %}
+            </ul>
+
+            <p>Estado: {{ solicitud.estado|lower|capfirst }}</p>
+            {% if solicitud.estado == "PENDIENTE" %}
+            <form method="post" class="mb-3">
+                {% csrf_token %}
+                <input type="hidden" name="solicitud" value="{{ solicitud.pk }}">
+                <button name="decision" value="APROBADA" class="btn btn-success">Aprobar</button>
+            </form>
+            <details>
+                <summary class="text-danger">Rechazar solicitud</summary>
+                <form method="post" class="mt-2">
+                    {% csrf_token %}
+                    <input type="hidden" name="solicitud" value="{{ solicitud.pk }}">
+                    <label for="observacion_{{ solicitud.pk }}" class="form-label">Motivo del rechazo</label>
+                    <textarea id="observacion_{{ solicitud.pk }}" name="observacion" class="form-control mb-2"
+                              rows="3" maxlength="1000" required></textarea>
+                    <button name="decision" value="RECHAZADA" class="btn btn-outline-danger">Confirmar rechazo</button>
+                </form>
+            </details>
+            {% endif %}
+        </div>
+    </section>
+{% empty %}
+    <p class="alert alert-info">No se encontraron solicitudes con estos filtros.</p>
+{% endfor %}
+{% endblock %}

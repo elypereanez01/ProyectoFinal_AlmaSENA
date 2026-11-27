@@ -1,0 +1,7 @@
+{% with foto=material.foto_url %}
+    {% if foto %}
+        <img src="{{ foto }}" class="material-foto" alt="{{ material.nombre }}" loading="lazy">
+    {% else %}
+        <div class="material-foto material-foto-vacia">Sin foto de referencia</div>
+    {% endif %}
+{% endwith %}

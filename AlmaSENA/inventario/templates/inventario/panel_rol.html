@@ -1,0 +1,40 @@
+{% extends 'inventario/base.html' %}
+{% load tz %}
+{% block title %}{{ titulo }} | AlmaSENA{% endblock %}
+{% block content %}
+<h1 class="h2 mb-4">Panel de {{ titulo }}</h1>
+<div class="row g-3 mb-4">
+{% for etiqueta, valor in tarjetas %}
+    <div class="col-6 col-lg"><div class="card card-body h-100">
+        <span>{{ etiqueta }}</span><strong class="fs-2">{{ valor }}</strong>
+    </div></div>
+{% endfor %}
+</div>
+{% if rol == 'INSTRUCTOR' %}
+<h2 class="h5">Mis últimas solicitudes</h2>
+<ul class="list-group mb-3">
+{% for s in recientes %}
+<li class="list-group-item">#{{ s.pk }} · Ficha {{ s.id_ficha.numero_ficha }} · {{ s.estado|capfirst|lower }} · {{ s.fecha_solicitud|timezone:"America/Bogota"|date:"d/m/Y H:i" }}</li>
+{% empty %}<li class="list-group-item">Todavía no has enviado solicitudes.</li>{% endfor %}
+</ul><a href="{% url 'mis_solicitudes' %}">Ver mis solicitudes</a>
+{% elif rol == 'ALMACEN' %}
+<h2 class="h5">Materiales con menos existencias</h2>
+<ul class="list-group mb-3">{% for m in bajos %}
+<li class="list-group-item">{{ m.nombre }} · Existencias {{ m.stock_actual }} · Mínimo {{ m.stock_minimo }}</li>
+{% empty %}<li class="list-group-item">Todos los materiales activos superan el mínimo.</li>{% endfor %}</ul>
+<a href="{% url 'entregar_solicitudes' %}">Revisar entregas pendientes</a>
+{% elif rol == 'ADMINISTRADOR' %}
+<h2 class="h5">Usuarios activos por rol</h2>
+<ul class="list-group mb-4">{% for r in roles %}<li class="list-group-item">{{ r.id_rol__nombre }} · {{ r.total }}</li>{% endfor %}</ul>
+<h2 class="h5">Fichas sin instructor activo</h2>
+<ul class="list-group">{% for f in libres %}<li class="list-group-item"><a href="{% url 'asignar_instructor_admin' f.pk %}">Asignar instructor a la ficha {{ f.numero_ficha }}</a></li>
+{% empty %}<li class="list-group-item">No hay fichas pendientes de asignación.</li>{% endfor %}</ul>
+{% else %}
+<h2 class="h5">Fichas con más solicitudes entregadas</h2>
+<ol class="list-group list-group-numbered mb-4">{% for f in fichas %}<li class="list-group-item">Ficha {{ f.id_ficha__numero_ficha }} · {{ f.total }} entregas</li>
+{% empty %}<li class="list-group-item">Todavía no hay entregas registradas.</li>{% endfor %}</ol>
+<h2 class="h5">Materiales más solicitados por cantidad</h2>
+<ol class="list-group list-group-numbered">{% for m in materiales %}<li class="list-group-item">{{ m.id_material__nombre }} · {{ m.total }} unidades solicitadas</li>
+{% empty %}<li class="list-group-item">Todavía no se han solicitado materiales.</li>{% endfor %}</ol>
+{% endif %}
+{% endblock %}

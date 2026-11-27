@@ -1,0 +1,18 @@
+{% with ruta=request.resolver_match.url_name %}
+    <aside class="app-sidebar">
+        <nav class="app-links" aria-label="Menú del panel">
+            <a href="{% url 'panel_rol' %}"{% if ruta == 'panel_rol' %} aria-current="page"{% endif %}>Mi panel</a>
+            {% if usuario.id_rol.nombre == 'INSTRUCTOR' %}
+                <a href="{% url 'materiales' %}"{% if ruta == 'materiales' %} aria-current="page"{% endif %}>Materiales</a>
+                <a href="{% url 'mis_solicitudes' %}"{% if ruta == 'mis_solicitudes' %} aria-current="page"{% endif %}>Mis solicitudes</a>
+            {% elif usuario.id_rol.nombre == 'ADMINISTRADOR' %}
+                <a href="{% url 'usuarios_admin' %}"{% if ruta == 'usuarios_admin' or ruta == 'nuevo_usuario_admin' or ruta == 'editar_usuario_admin' %} aria-current="page"{% endif %}>Usuarios</a>
+                <a href="{% url 'fichas_admin' %}"{% if ruta == 'fichas_admin' or ruta == 'nueva_ficha_admin' or ruta == 'editar_ficha_admin' or ruta == 'asignar_instructor_admin' %} aria-current="page"{% endif %}>Fichas</a>
+                <a href="{% url 'inventario_almacen' %}"{% if ruta == 'inventario_almacen' or ruta == 'editar_material' or ruta == 'nuevo_material' %} aria-current="page"{% endif %}>Materiales</a>
+            {% else %}
+                <a href="{% url 'inventario_almacen' %}"{% if ruta == 'inventario_almacen' or ruta == 'editar_material' or ruta == 'nuevo_material' %} aria-current="page"{% endif %}>Inventario</a>
+                <a href="{% url 'entregar_solicitudes' %}"{% if ruta == 'entregar_solicitudes' %} aria-current="page"{% endif %}>Entregas</a>
+            {% endif %}
+        </nav>
+    </aside>
+{% endwith %}

@@ -1,0 +1,28 @@
+ENTREGA FINAL DE ALMASENA
+26 de noviembre de 2026
+
+Contenido
+- AlmaSENA/ contiene el código Django, sus dependencias y el esquema MySQL.
+- Manual-de-usuario-AlmaSENA.pdf explica los cinco roles y sus flujos.
+- Manual-del-programador-AlmaSENA.pdf explica arquitectura, instalación y pruebas.
+- Evidencias/ contiene la prueba TDD antes y después y la validación en MySQL.
+
+Presentación
+1. Extrae el ZIP y sigue la instalación del manual del programador.
+2. En la base demo, inicia sesión como instructor y selecciona la ficha 1001.
+3. Agrega las 5 unidades de DEMO-001 al carrito y envía la solicitud.
+4. Aprueba como Coordinación y registra la entrega como Almacén.
+5. Comprueba que el material queda con stock 0 y estado AGOTADO.
+6. Muestra el panel de Administración y los indicadores de Subdirección.
+   Para demostrar el rechazo, crea otra solicitud con DEMO-002 y registra el motivo.
+
+Cambios y verificación
+La copia integra los paneles por rol, Bootstrap, carrito por ficha, notificaciones,
+filtros de Coordinación, rechazo con motivo, gestión administrativa, alerta de
+stock bajo, categorías y ajuste de entradas y salidas. Se corrigió el estado del
+material cuando su última unidad sale en una entrega. La configuración de base
+de datos y la clave de Django se definen por variables de entorno.
+
+Pruebas automáticas: 7 aprobadas en SQLite en memoria.
+Prueba de humo con MySQL 8.0.39: esquema y migraciones instalados, acceso de los
+cinco roles y flujo de solicitud, aprobación y entrega verificados en base aislada.

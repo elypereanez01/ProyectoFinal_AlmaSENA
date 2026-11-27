@@ -1,0 +1,13 @@
+{% include 'inventario/material_foto.html' %}
+<div class="card-body">
+    <h2 class="h5 mb-1">{{ material.nombre }}</h2>
+    <p class="text-body-secondary small mb-2">{{ material.id_categoria.nombre }}</p>
+    {% if material.estado == 'INACTIVO' %}
+        <span class="badge text-bg-secondary">Inactivo</span>
+    {% elif material.stock_actual > 0 %}
+        <span class="badge text-bg-success">Disponible</span>
+    {% else %}
+        <span class="badge text-bg-secondary">Agotado</span>
+    {% endif %}
+    <p class="small mt-2 mb-0">Stock: {{ material.stock_actual }} · {{ material.unidad_medida }}</p>
+</div>

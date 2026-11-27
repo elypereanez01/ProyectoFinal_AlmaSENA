@@ -1,0 +1,37 @@
+{% extends 'inventario/base.html' %}
+{% block title %}Instructores de ficha | AlmaSENA{% endblock %}
+{% block content %}
+<a href="{% url 'fichas_admin' %}" class="d-inline-block mb-3">Volver a fichas</a>
+<h1 class="h2 mb-1">Instructores de la ficha {{ ficha.numero_ficha }}</h1>
+<p class="text-body-secondary mb-4">{{ ficha.id_formacion.nombre }}</p>
+
+<div class="card card-body shadow-sm mb-3">
+    <h2 class="h5">Instructores asignados</h2>
+    <ul class="list-group list-group-flush">
+        {% for asignacion in asignaciones %}
+            {% with instructor=asignacion.id_usuario %}
+                <li class="list-group-item px-0">
+                    {{ instructor.nombre }} {{ instructor.apellido }} · {{ instructor.correo }}
+                    {% if instructor.estado != 'ACTIVO' or instructor.id_rol.nombre != 'INSTRUCTOR' %}
+                        <span class="badge text-bg-secondary">Sin acceso</span>
+                    {% endif %}
+                </li>
+            {% endwith %}
+        {% empty %}
+            <li class="list-group-item px-0 text-body-secondary">Esta ficha todavía no tiene instructores asignados.</li>
+        {% endfor %}
+    </ul>
+</div>
+{% if ficha.estado == 'INACTIVA' %}
+    <p class="alert alert-info">Reactiva la ficha para asignar instructores.</p>
+{% else %}
+    <div class="card card-body shadow-sm">
+        <h2 class="h5">Asignar instructor</h2>
+        <form method="post" class="material-form">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button class="btn btn-success">Asignar</button>
+        </form>
+    </div>
+{% endif %}
+{% endblock %}

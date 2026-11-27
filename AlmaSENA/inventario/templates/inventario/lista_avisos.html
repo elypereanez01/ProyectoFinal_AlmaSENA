@@ -1,0 +1,10 @@
+{% load tz %}
+                    {% for aviso in avisos %}
+                        <article class="border-top py-2">
+                            <strong>{{ aviso.titulo }}</strong>
+                            <p class="mb-1">{{ aviso.mensaje }}</p>
+                            <small>{{ aviso.fecha|timezone:"America/Bogota"|date:"d/m/Y H:i" }}</small>
+                        </article>
+                    {% empty %}
+                        <p class="mb-0">Todavía no tienes notificaciones.</p>
+                    {% endfor %}

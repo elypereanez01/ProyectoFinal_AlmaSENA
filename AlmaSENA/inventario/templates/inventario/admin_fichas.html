@@ -1,0 +1,41 @@
+{% extends 'inventario/base.html' %}
+{% block title %}Fichas | AlmaSENA{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h1 class="h2 mb-0">Fichas</h1>
+    <a href="{% url 'nueva_ficha_admin' %}" class="btn btn-success">Nueva ficha</a>
+</div>
+
+{% include 'inventario/admin_buscar.html' with etiqueta='Buscar por número, formación o jornada' %}
+<div class="card shadow-sm">
+    <div class="table-responsive" role="region" aria-label="Fichas registradas" tabindex="0">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr><th scope="col">Número</th><th scope="col">Formación</th><th scope="col">Jornada</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr>
+            </thead>
+            <tbody>
+                {% for ficha in fichas %}
+                    <tr>
+                        <th scope="row">{{ ficha.numero_ficha }}</th>
+                        <td>{{ ficha.id_formacion.nombre }}</td>
+                        <td>{{ ficha.jornada|default:"Sin jornada" }}</td>
+                        <td>
+                            <span class="badge {% if ficha.estado != 'INACTIVA' %}text-bg-success{% else %}text-bg-secondary{% endif %}">
+                                {% if ficha.estado == 'INACTIVA' %}Inactiva{% else %}Activa{% endif %}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="d-flex flex-wrap gap-2">
+                                <a href="{% url 'editar_ficha_admin' ficha.pk %}" class="btn btn-sm btn-outline-success" aria-label="Editar ficha {{ ficha.numero_ficha }}">Editar</a>
+                                <a href="{% url 'asignar_instructor_admin' ficha.pk %}" class="btn btn-sm btn-outline-secondary" aria-label="Instructores de la ficha {{ ficha.numero_ficha }}">Instructores</a>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="5" class="text-body-secondary p-3">No se encontraron fichas.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

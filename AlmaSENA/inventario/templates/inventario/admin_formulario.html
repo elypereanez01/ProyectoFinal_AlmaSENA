@@ -1,0 +1,31 @@
+{% extends 'inventario/base.html' %}
+{% block title %}{{ titulo }} | AlmaSENA{% endblock %}
+{% block content %}
+{% if seccion == 'usuarios' %}
+    <a href="{% url 'usuarios_admin' %}" class="d-inline-block mb-3">Volver a usuarios</a>
+{% else %}
+    <a href="{% url 'fichas_admin' %}" class="d-inline-block mb-3">Volver a fichas</a>
+{% endif %}
+<div class="card shadow-sm">
+    <div class="card-body p-4">
+        <h1 class="h2 mb-4">{{ titulo }}</h1>
+        <form method="post" class="material-form">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button name="accion" value="guardar" class="btn btn-success">Guardar</button>
+        </form>
+        {% if puede_cambiar_estado %}
+            <hr>
+            <form method="post">
+                {% csrf_token %}
+                {% if activo %}
+                    <button name="accion" value="inactivar" class="btn btn-outline-danger"
+                            onclick="return confirm('¿Inactivar este registro?')">Inactivar</button>
+                {% else %}
+                    <button name="accion" value="reactivar" class="btn btn-outline-success">Reactivar</button>
+                {% endif %}
+            </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

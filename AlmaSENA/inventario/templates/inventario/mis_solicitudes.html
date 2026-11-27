@@ -1,0 +1,43 @@
+{% extends 'inventario/base.html' %}
+{% load tz %}
+{% block title %}Mis solicitudes | AlmaSENA{% endblock %}
+{% block content %}
+<h1 class="h2 mb-4">Mis solicitudes</h1>
+
+{% for solicitud in solicitudes %}
+    <section class="card shadow-sm mb-3">
+        <div class="card-body">
+            <div class="d-flex flex-wrap align-items-start justify-content-between gap-2">
+                <div>
+                    <h2 class="h5 mb-1">Solicitud #{{ solicitud.pk }}</h2>
+                    <p class="small text-body-secondary mb-2">
+                        Ficha {{ solicitud.id_ficha.numero_ficha }} · {{ solicitud.fecha_solicitud|timezone:"America/Bogota"|date:"d/m/Y H:i"|default:"Sin fecha" }}
+                    </p>
+                </div>
+                {% with estado=solicitud.estado %}
+                    <span class="badge {% if estado == 'PENDIENTE' %}text-bg-warning{% elif estado == 'APROBADA' %}text-bg-primary{% elif estado == 'RECHAZADA' %}text-bg-danger{% elif estado == 'ENTREGADA' %}text-bg-success{% else %}text-bg-secondary{% endif %}">
+                        {{ estado|default:"Sin estado"|lower|capfirst }}
+                    </span>
+                {% endwith %}
+            </div>
+            {% if solicitud.estado == 'RECHAZADA' and solicitud.rechazos %}
+                <div class="motivo-rechazo mt-2 mb-2">
+                    <strong>Motivo del rechazo</strong>
+                    <p class="mb-0">{{ solicitud.rechazos.0.observacion|linebreaksbr }}</p>
+                </div>
+            {% endif %}
+            <ul class="list-group list-group-flush">
+                {% for detalle in solicitud.detallesolicitud_set.all %}
+                    <li class="list-group-item px-0">
+                        {{ detalle.id_material.nombre }} · {{ detalle.cantidad_solicitada }} solicitadas
+                    </li>
+                {% empty %}
+                    <li class="list-group-item px-0 text-body-secondary">Sin materiales registrados.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </section>
+{% empty %}
+    <p class="alert alert-info">Todavía no has realizado solicitudes.</p>
+{% endfor %}
+{% endblock %}

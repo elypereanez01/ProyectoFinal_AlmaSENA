@@ -1,0 +1,36 @@
+{% extends 'inventario/base.html' %}
+{% block title %}Usuarios | AlmaSENA{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h1 class="h2 mb-0">Usuarios</h1>
+    <a href="{% url 'nuevo_usuario_admin' %}" class="btn btn-success">Nuevo usuario</a>
+</div>
+
+{% include 'inventario/admin_buscar.html' with etiqueta='Buscar por nombre, apellido, correo o rol' %}
+<div class="card shadow-sm">
+    <div class="table-responsive" role="region" aria-label="Usuarios registrados" tabindex="0">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr><th scope="col">Nombre</th><th scope="col">Correo</th><th scope="col">Rol</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr>
+            </thead>
+            <tbody>
+                {% for cuenta in usuarios %}
+                    <tr>
+                        <th scope="row">{{ cuenta.nombre }} {{ cuenta.apellido }}</th>
+                        <td>{{ cuenta.correo }}</td>
+                        <td>{{ cuenta.id_rol.nombre }}</td>
+                        <td>
+                            <span class="badge {% if cuenta.estado == 'ACTIVO' %}text-bg-success{% else %}text-bg-secondary{% endif %}">
+                                {{ cuenta.estado|default:"Sin estado"|lower|capfirst }}
+                            </span>
+                        </td>
+                        <td><a href="{% url 'editar_usuario_admin' cuenta.pk %}" class="btn btn-sm btn-outline-success" aria-label="Editar a {{ cuenta.nombre }} {{ cuenta.apellido }}">Editar</a></td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="5" class="text-body-secondary p-3">No se encontraron usuarios.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

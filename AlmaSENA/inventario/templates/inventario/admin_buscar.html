@@ -1,0 +1,9 @@
+<form method="get" role="search" class="card card-body shadow-sm mb-3">
+    <label for="admin-q" class="form-label">{{ etiqueta }}</label>
+    <div class="d-flex flex-wrap gap-2">
+        <input id="admin-q" name="q" type="search" class="form-control w-auto flex-grow-1"
+               maxlength="150" value="{{ consulta }}">
+        <button class="btn btn-outline-success">Buscar</button>
+        {% if consulta %}<a href="{{ request.path }}" class="btn btn-outline-secondary">Limpiar</a>{% endif %}
+    </div>
+</form>
