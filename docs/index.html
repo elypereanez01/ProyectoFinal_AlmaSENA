@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Demostración interactiva del sistema de solicitudes e inventario AlmaSENA.">
+  <title>AlmaSENA | Demostración</title>
+  <link rel="stylesheet" href="demo.css">
+  <script src="demo.js" defer></script>
+</head>
+<body>
+  <header class="top"><div class="wrap"><strong>AlmaSENA</strong><button id="reset" class="secondary" type="button">Reiniciar demo</button></div></header>
+  <main class="wrap">
+    <div class="intro">
+      <h1>Solicitudes e inventario</h1>
+      <p>Demostración interactiva con datos ficticios. Los cambios se guardan en este navegador.</p>
+    </div>
+    <div class="layout">
+      <nav aria-label="Roles de demostración" id="roles">
+        <button data-role="instructor" aria-current="page">Instructor</button>
+        <button data-role="coordinacion">Coordinación</button>
+        <button data-role="almacen">Almacén</button>
+        <button data-role="administracion">Administración</button>
+        <button data-role="subdireccion">Subdirección</button>
+      </nav>
+      <section aria-labelledby="panel-title" class="panel">
+        <h2 id="panel-title" tabindex="-1">Instructor</h2>
+        <p id="message" role="status"></p>
+        <div id="content"></div>
+        <noscript>Activa JavaScript para usar la demostración.</noscript>
+      </section>
+    </div>
+    <footer>
+      <a href="Manual-de-usuario-AlmaSENA.pdf">Manual de usuario</a>
+      <a href="Manual-del-programador-AlmaSENA.pdf">Manual del programador</a>
+    </footer>
+  </main>
+</body>
+</html>
